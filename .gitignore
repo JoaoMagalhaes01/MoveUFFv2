@@ -1,6 +1,23 @@
+# Build da libiec61850
 .install/
 build/
 *.o
 *.a
 *.so
+
+# Executáveis gerados pelo make (não versionar binários)
 server_example_basic_io
+data_query_tool
+goose_publisher_example
+goose_subscriber_example
+mms_utility
+*.dSYM/
+vmd-filestore/IEDSERVER.BIN
+
+# Logs e estado gerados em execução na Orange Pi
+logs/
+*.csv
+soc_state.dat
+
+# Arquivos de sistema
+.DS_Store

@@ -11,17 +11,8 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
-// ================= PINOS FÍSICOS ==============================
-
-#define RELAY_MOT_PIN   24  // wPi 24 = Pino Físico 12 (Motor)
-#define RELAY_ALM_PIN   9   // wPi 9 = Pino Físico 16 (Alarme)
-#define RELAY_XSWI_PIN  10  // wPi 10 = Pino Físico 18 (Trava da Bateria)
-#define RELAY_CEL_PIN   21  // wPi 21 = Pino Físico 31 (Célula)
-#define RELAY_TNK_PIN   8   // wPi 8  = Pino Físico 15 (Tanque)
-#define RELAY_LANT_PIN  23  // wPi 23 = Pino Físico 22 (Lanterna)
-#define RELAY_VLV_PIN       // (a definir) wPi  = Pino Físico 10 (Válvula H2)
-
-// ==============================================================
+// Pinos, portas e endereços ficam em config.h
+#include "config.h"
 
 #include "static_model.h"
 
@@ -216,9 +207,9 @@ static int parse_gprmc(char* sentence, float* lat_out, float* lon_out) {
 }
 
 void* gps_thread(void* arg) {
-    int fd = serialOpen("/dev/ttyS5", 9600);
+    int fd = serialOpen(GPS_SERIAL_DEVICE, GPS_SERIAL_BAUD);
     if (fd < 0) {
-        LOG_PRINT("[GPS] Falha ao abrir /dev/ttyS5\n");
+        LOG_PRINT("[GPS] Falha ao abrir %s\n", GPS_SERIAL_DEVICE);
         return NULL;
     }
     LOG_PRINT("[GPS] Serial aberta. Aguardando fix de satelites...\n");
@@ -265,7 +256,7 @@ void* gps_thread(void* arg) {
     return NULL;
 }
 
-//Thread para ler os sensores, padrão da porta 2026
+//Thread para ler os sensores (porta definida em config.h)
 void* sensor_thread(void* arg) {
     struct sockaddr_in server_address;
     char buffer[2048] = {0};
@@ -277,22 +268,22 @@ void* sensor_thread(void* arg) {
         int sock_fd = socket(AF_INET, SOCK_STREAM, 0);
         if (sock_fd < 0) {
             LOG_PRINT("[ERRO] Falha ao criar socket cliente!\n");
-            Thread_sleep(2000);
+            Thread_sleep(INSTRUMENTATION_RETRY_MS);
             continue;
         }
 
         // 2. Configura o destino para apontar para a instrumentação local
         server_address.sin_family = AF_INET;
-        server_address.sin_port = htons(2026); 
-        server_address.sin_addr.s_addr = inet_addr("127.0.0.1"); // Loopback interno seguro da placa
+        server_address.sin_port = htons(INSTRUMENTATION_PORT); 
+        server_address.sin_addr.s_addr = inet_addr(INSTRUMENTATION_HOST); // Loopback interno seguro da placa
 
-        LOG_PRINT("[SOCKET] Tentando conectar ao fluxo da instrumentação (127.0.0.1)...\n");
+        LOG_PRINT("[SOCKET] Tentando conectar ao fluxo da instrumentação (%s:%d)...\n", INSTRUMENTATION_HOST, INSTRUMENTATION_PORT);
         
         // 3. Tenta realizar o aperto de mão (connect) no servidor da instrumentação
         if (connect(sock_fd, (struct sockaddr *)&server_address, sizeof(server_address)) < 0) {
-            LOG_PRINT("[SOCKET] Servidor de instrumentação offline. Retentando em 2 segundos...\n");
+            LOG_PRINT("[SOCKET] Servidor de instrumentação offline. Retentando em %d ms...\n", INSTRUMENTATION_RETRY_MS);
             close(sock_fd);
-            Thread_sleep(2000);
+            Thread_sleep(INSTRUMENTATION_RETRY_MS);
             continue;
         }
 
@@ -414,7 +405,7 @@ int main(int argc, char** argv) {
     if (dev_null != -1) dup2(dev_null, STDOUT_FILENO); 
     
     iedServer = IedServer_create(&iedModel); //Aloca o modelo na memoria RAM. 
-    int tcpPort = 102;
+    int tcpPort = MMS_DEFAULT_PORT;
     if (argc > 1) tcpPort = atoi(argv[1]); //Mantem a possibilidade de usar mais de uma porta p/ iniciar o servidor.
 
     //updateCtlModel: Tranca a regra de operação nativa em Comando Direto Normal

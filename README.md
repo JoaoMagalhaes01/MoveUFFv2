@@ -1,49 +1,229 @@
-# README moveuff-persistent-libiec61850
-Pasta de origem: cd/moveuff-persistent-libiec61850
-Pasta do usuário: cd ~
+# MoveUFF2027 — Controlador Universal IEC 61850
 
-1- 
-Atualiza o sistema
-```sudo apt update -y```
+Firmware do **Controlador Universal (UC)** do projeto **MoveUFF** (Faculdade de Engenharia Elétrica — Universidade Federal Fluminense).
 
-1.1- 
-Instala ferramentas essenciais (gcc, make, git) e o SQLite ```sudo apt install build-essential git cmake libsqlite3-dev -y```
+O UC transforma um veículo elétrico (hoje, uma bicicleta elétrica com bateria e subsistema de hidrogênio) em um **IED** (Intelligent Electronic Device) modelado segundo a norma **IEC 61850**. Qualquer supervisório compatível com MMS, como o **Elipse E3**, consegue ler as medições e comandar os relés do veículo sem driver proprietário.
 
+O código roda em uma **Orange Pi Zero 2W** (Allwinner H618, Linux Armbian/Debian) e é baseado na biblioteca open-source [libiec61850](https://github.com/mz-automation/libiec61850).
 
-2- 
+---
+
+## Sumário
+
+1. [Arquitetura](#arquitetura)
+2. [Estrutura do repositório](#estrutura-do-repositório)
+3. [Hardware e pinos](#hardware-e-pinos)
+4. [Modelo de dados IEC 61850](#modelo-de-dados-iec-61850)
+5. [Instalação passo a passo](#instalação-passo-a-passo)
+6. [Como executar](#como-executar)
+7. [Configuração](#configuração)
+8. [Regenerar o modelo de dados](#regenerar-o-modelo-de-dados)
+9. [Pendências conhecidas](#pendências-conhecidas)
+10. [Créditos e licença](#créditos-e-licença)
+
+---
+
+## Arquitetura
+
+O sistema segue a pirâmide de automação da IEC 61850, em três níveis:
+
+```
+ NÍVEL DE ESTAÇÃO      Supervisório (Elipse E3 ou outro cliente MMS)
+                                  │  MMS sobre TCP/IP, porta 102
+                                  ▼
+ NÍVEL DE VÃO          Orange Pi Zero 2W  ──  servidor MMS (este repositório)
+                          ▲            ▲              │
+          JSON via TCP    │            │ UART (NMEA)  │ GPIO (Active-LOW)
+          127.0.0.1:2026  │            │ /dev/ttyS5   ▼
+                          │            │
+ NÍVEL DE PROCESSO   Instrumentação   GPS       6 relés: lanterna, motor,
+                     (tensões,                  alarme, trava da bateria,
+                      correntes, H2)            célula e tanque de H2
+```
+
+**Fluxo de dados no UC:**
+
+1. **Medições elétricas e de H2:** um processo de instrumentação, que roda na mesma placa, envia as leituras em JSON por TCP. O UC atua como **cliente TCP** e se conecta em `127.0.0.1:2026`.
+2. **GPS:** lido pela serial `/dev/ttyS5` a 9600 bps (sentenças NMEA).
+3. **Modelo IEC 61850:** cada leitura atualiza o atributo correspondente em memória, com valor, qualidade (`q`) e estampa de tempo (`t`).
+4. **Comandos:** o supervisório escreve em `Pos` (modelo de controle `DIRECT_NORMAL`), e o UC aciona o relé pela GPIO.
+
+---
+
+## Estrutura do repositório
+
+```
+MoveUFF2027/
+├── server/
+│   ├── server_unified_io/        <-- SERVIDOR ATUAL DO MoveUFF
+│   │   ├── server_example_basic_io.c   Servidor MMS, threads de GPS e de sensores, controle dos relés
+│   │   ├── config.h                    Pinos, portas e endereços (edite aqui)
+│   │   ├── static_model.c / .h         Modelo IEC 61850 gerado a partir do .icd
+│   │   ├── moveuff_v2.icd              Descrição SCL do IED (fonte do modelo)
+│   │   ├── genmodel.jar                Gerador do static_model a partir do .icd
+│   │   ├── teste2026.py                Injetor de JSON de teste (ver Pendências)
+│   │   └── Makefile
+│   ├── goose_publisher/ goose_subscriber/ mms_utility/   Exemplos da libiec61850
+│   └── ...
+├── legacy/                       Versões anteriores, mantidas só para consulta
+│   ├── server_bike_io/  server_stg_io/  server_ctrl_io/  server_hyd_io/
+│   ├── temp/
+│   └── backup_server_unified.c
+├── src/ hal/ config/ ...         Código da biblioteca libiec61850
+└── COPYING                       Licença GPLv3
+```
+
+> As pastas em `legacy/` são as versões em que cada dispositivo lógico tinha um servidor separado. Elas foram unificadas em `server/server_unified_io`. Não use `legacy/` para novos desenvolvimentos.
+
+---
+
+## Hardware e pinos
+
+| Componente | Função |
+|---|---|
+| Orange Pi Zero 2W | Controlador Universal (IED), servidor MMS |
+| Bateria LiFePO4 36 V + BMS + fusível | Alimentação principal |
+| Conversores Buck 36→5 V e 36→12 V | Alimentação da placa e dos periféricos |
+| Módulo GPS | Localização, via UART `/dev/ttyS5`, 9600 bps |
+| Módulos de relé eletromecânico | Atuação ON/OFF, lógica **Active-LOW** |
+
+**Mapa de relés** (numeração wiringPi; definida em `server/server_unified_io/config.h`):
+
+| Relé | wPi | Pino físico | Nó lógico |
+|---|---|---|---|
+| Lanterna | 23 | 22 | `B1EBK/LANTXSWI1` |
+| Motor BLDC | 24 | 12 | `B1EBK/MOTXSWI1` |
+| Alarme de segurança | 9 | 16 | `B1EBK/ALMXSWI1` |
+| Trava da bateria | 10 | 18 | `B1STG/XSWI1` |
+| Célula de H2 | 21 | 31 | `B1HYD/CELXSWI1` |
+| Tanque de H2 | 8 | 15 | `B1HYD/TNKXSWI1` |
+| Válvula de H2 | a definir | 10 | a definir |
+
+> Active-LOW: `LOW` liga o relé e `HIGH` desliga. Na inicialização, todos os relés começam em `HIGH` (desligados).
+
+---
+
+## Modelo de dados IEC 61850
+
+O IED é dividido em dispositivos lógicos:
+
+| Dispositivo lógico | Subsistema |
+|---|---|
+| `B1EBK` | Bicicleta: lanterna, motor, alarme, GPS |
+| `B1STG` | Armazenamento: bateria e trava |
+| `B1HYD` | Hidrogênio: célula a combustível, tanque, cilindro |
+
+**Medições publicadas** (origem → atributo):
+
+| Origem | Atributo IEC 61850 |
+|---|---|
+| `Tensao_Bateria_Principal` (JSON) | `B1STG/ZBAT1.Vol` (`instMag`, `mag`, `q`, `t`) |
+| `Corrente_Bateria_Principal` (JSON) | `B1STG/ZBAT1.Amp` (`instMag`, `mag`, `q`, `t`) |
+| `SoC_percent` (JSON) | `B1STG/DBAT1.SocPro.stVal` |
+| `Pressao_Cilindro_Hidrogenio` (JSON) | `B1HYD/DSTK1.InH2Pres` |
+| `Corrente_Celula_Hidrogenio` (JSON) | `B1HYD/DSTK1.OutDCA` |
+| `Tensao_Celula_Hidrogenio` (JSON) | `B1HYD/DSTK1.OutDCV` |
+| `Nivel_Cilindro_Hidrogenio` (JSON) | `B1HYD/KTNK1.LevPct` |
+| GPS (NMEA) | `B1EBK/TLOC1.GeoLoc` (latitude, longitude, `t`), `NavFai`, `SatAvl` |
+
+**Comandos** (modelo de controle `CONTROL_MODEL_DIRECT_NORMAL`): `Pos` de `LANTXSWI1`, `MOTXSWI1`, `ALMXSWI1`, `XSWI1`, `CELXSWI1` e `TNKXSWI1`.
+
+O modelo completo está em `server/server_unified_io/moveuff_v2.icd`.
+
+---
+
+## Instalação passo a passo
+
+Todos os comandos abaixo são executados na Orange Pi.
+
+**1. Atualize o sistema e instale as ferramentas**
+```bash
+sudo apt update -y
+sudo apt install build-essential git cmake libsqlite3-dev -y
+```
+
+**2. Instale o WiringOP (GPIO da Orange Pi)**
+```bash
 cd ~
+git clone https://github.com/orangepi-xunlong/wiringOP.git
+cd wiringOP
+./build
+```
 
-Clona o WiringOP (Orange PI) ```git clone https://github.com/orangepi-xunlong/wiringOP.git```
-cd /WiringOP
-Compila e instala ```./build```
+**3. Baixe este repositório e compile a biblioteca**
+```bash
+cd ~
+git clone https://github.com/JoaoMagalhaes01/MoveUFF2027.git
+cd MoveUFF2027
+make clean && make
+sudo make install
+sudo ldconfig
+```
 
+**4. Compile o servidor do MoveUFF**
+```bash
+cd server/server_unified_io
+make clean && make
+```
 
-3- 
-cd ~ 
+---
 
-Baixa o repositório
-```git clone https://github.com/JoaoGabriel-Lima/moveuff-persistent-libiec61850.git```
+## Como executar
 
-Entra na pasta (Origem)
-```cd moveuff-persistent-libiec61850```
+```bash
+cd ~/MoveUFF2027/server/server_unified_io
+sudo ./server_example_basic_io          # porta MMS padrão (102)
+sudo ./server_example_basic_io 10102    # porta MMS alternativa
+```
 
-Limpa e Compila
-```make clean && make```
+`sudo` é necessário para acessar a GPIO e para abrir a porta 102.
 
-Instala a biblioteca
-```sudo make install```
+Ao iniciar, o terminal mostra o mapa de relés, a porta MMS e o estado das conexões com o GPS e com a instrumentação. Depois disso, conecte o supervisório (por exemplo, o Elipse E3) ao IP da Orange Pi na porta configurada.
 
-Atualiza o cache para o Linux encontrar a biblioteca nova
-```sudo ldconfig```
+---
 
+## Configuração
 
-4- 
-Vai para a pasta do exemplo
-```cd server/server_bike_original_io```
+Tudo o que depende da placa ou da rede fica em **`server/server_unified_io/config.h`**:
 
-Compila o seu servidor
-```make clean && make```
+| Constante | Valor atual | Uso |
+|---|---|---|
+| `RELAY_*_PIN` | ver tabela de pinos | Pinos wiringPi dos relés |
+| `MMS_DEFAULT_PORT` | `102` | Porta do servidor MMS |
+| `GPS_SERIAL_DEVICE` / `GPS_SERIAL_BAUD` | `/dev/ttyS5` / `9600` | Serial do GPS |
+| `INSTRUMENTATION_HOST` / `INSTRUMENTATION_PORT` | `127.0.0.1` / `2026` | Origem do JSON de medições |
+| `INSTRUMENTATION_RETRY_MS` | `2000` | Espera entre tentativas de reconexão |
 
-Roda com permissão de administrador
+Depois de alterar, recompile com `make clean && make`.
 
-```sudo ./server_example_basic_io```
+---
+
+## Regenerar o modelo de dados
+
+Se o arquivo `.icd` for alterado, gere de novo o `static_model.c` e o `static_model.h`:
+
+```bash
+cd server/server_unified_io
+java -jar genmodel.jar moveuff_v2.icd
+make clean && make
+```
+
+O gerador também está em `tools/model_generator/`.
+
+---
+
+## Pendências conhecidas
+
+- **Válvula de H2:** o pino wiringPi ainda não foi definido (pino físico 10).
+- **`teste2026.py`:** o script se conecta como cliente na porta 2026, mas o servidor atual também é cliente dessa porta. Ele precisa ser adaptado para funcionar como servidor de teste.
+- **`Tensao_Barramento_Auxiliar`:** é lida do JSON e mostrada no log, mas ainda não é publicada no modelo IEC 61850.
+- **`controlHandlerForBinaryOutput`:** grava o `ctlVal` recebido diretamente em `Pos.stVal`. É preciso verificar a compatibilidade de tipos (booleano × Dbpos).
+- **Persistência:** o servidor unificado é ligado à SQLite (`-lsqlite3`), mas não grava dados. O registro em banco (`data_logger.c`) existe apenas em `legacy/server_ctrl_io`.
+
+---
+
+## Créditos e licença
+
+- Projeto **MoveUFF** — Faculdade de Engenharia Elétrica, Universidade Federal Fluminense (UFF).
+- Baseado no repositório [moveuff-persistent-libiec61850](https://github.com/JoaoGabriel-Lima/moveuff-persistent-libiec61850), de João Gabriel L. Marinho.
+- Biblioteca [libiec61850](https://github.com/mz-automation/libiec61850), da MZ Automation GmbH, distribuída sob a **GNU GPL v3**. Este repositório mantém a mesma licença; veja o arquivo [`COPYING`](COPYING).
