@@ -1,4 +1,4 @@
-# MoveUFF2027 — Controlador Universal IEC 61850
+# MoveUFFv2 — Controlador Universal IEC 61850
 
 Firmware do **Controlador Universal (UC)** do projeto **MoveUFF** (Faculdade de Engenharia Elétrica — Universidade Federal Fluminense).
 
@@ -53,7 +53,7 @@ O sistema segue a pirâmide de automação da IEC 61850, em três níveis:
 ## Estrutura do repositório
 
 ```
-MoveUFF2027/
+MoveUFFv2/
 ├── server/
 │   ├── server_unified_io/        <-- SERVIDOR ATUAL DO MoveUFF
 │   │   ├── server_example_basic_io.c   Servidor MMS, threads de GPS e de sensores, controle dos relés
@@ -153,8 +153,8 @@ cd wiringOP
 **3. Baixe este repositório e compile a biblioteca**
 ```bash
 cd ~
-git clone https://github.com/JoaoMagalhaes01/MoveUFF2027.git
-cd MoveUFF2027
+git clone https://github.com/JoaoMagalhaes01/MoveUFFv2.git
+cd MoveUFFv2
 make clean && make
 sudo make install
 sudo ldconfig
@@ -171,7 +171,7 @@ make clean && make
 ## Como executar
 
 ```bash
-cd ~/MoveUFF2027/server/server_unified_io
+cd ~/MoveUFFv2/server/server_unified_io
 sudo ./server_example_basic_io          # porta MMS padrão (102)
 sudo ./server_example_basic_io 10102    # porta MMS alternativa
 ```
