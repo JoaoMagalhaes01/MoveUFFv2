@@ -117,14 +117,28 @@ O IED é dividido em dispositivos lógicos:
 
 | Origem | Atributo IEC 61850 |
 |---|---|
-| `Tensao_Bateria_Principal` (JSON) | `B1STG/ZBAT1.Vol` (`instMag`, `mag`, `q`, `t`) |
-| `Corrente_Bateria_Principal` (JSON) | `B1STG/ZBAT1.Amp` (`instMag`, `mag`, `q`, `t`) |
-| `SoC_percent` (JSON) | `B1STG/DBAT1.SocPro.stVal` |
+| `Tensao_Bateria_Principal` (JSON) | `B1STG/SBAT1.ExtVol` (`instMag`, `mag`, `q`, `t`) |
+| `Corrente_Bateria_Principal` (JSON) | `B1STG/DBAT1.Amp` (`instMag`, `mag`, `q`, `t`) |
+| `SoC_percent` (JSON) | `B1STG/DBAT1.SocEffAhrPct` (`instMag`, `mag`, `q`, `t`) |
 | `Pressao_Cilindro_Hidrogenio` (JSON) | `B1HYD/DSTK1.InH2Pres` |
 | `Corrente_Celula_Hidrogenio` (JSON) | `B1HYD/DSTK1.OutDCA` |
 | `Tensao_Celula_Hidrogenio` (JSON) | `B1HYD/DSTK1.OutDCV` |
 | `Nivel_Cilindro_Hidrogenio` (JSON) | `B1HYD/KTNK1.LevPct` |
 | GPS (NMEA) | `B1EBK/TLOC1.GeoLoc` (latitude, longitude, `t`), `NavFai`, `SatAvl` |
+
+### Por que a bateria usa DBAT/SBAT e não ZBAT
+
+A IEC 61850-7-420 ed. 2 (2021) diz que os nós lógicos **ZBAT/ZBTC** servem para baterias **auxiliares** (alimentação de IEDs, corrente de excitação etc.) e **não são adequados** para sistemas de armazenamento de energia. Para a bateria de um recurso energético distribuído, a norma define **DBAT** (estados e medições do banco de baterias) e **SBAT** (supervisão: medições e alarmes). A bateria LiFePO4 de 36 V é a fonte de tração do veículo, então ela é armazenamento de energia, e não bateria auxiliar.
+
+| Grandeza | Antes | Agora | Definição na 7-420 ed. 2 |
+|---|---|---|---|
+| Tensão da bateria | `ZBAT1.Vol` | `SBAT1.ExtVol` | External battery DC voltage |
+| Corrente da bateria | `ZBAT1.Amp` | `DBAT1.Amp` | Battery drain DC current |
+| Estado de carga (%) | `DBAT1.SocPro.stVal` | `DBAT1.SocEffAhrPct` | State of charge as percentage of effective capacity |
+
+A migração também corrigiu um erro: `DBAT1.SocPro` é um **SPS (booleano)** que indica se a proteção de SoC está ativa. O SoC em porcentagem era gravado nele e, por ser de tipo diferente, **nunca era publicado** (o cliente MMS sempre lia `false`).
+
+> **Atenção no Elipse E3:** os tags da bateria mudaram de endereço. Atualize `ZBAT1.Vol` → `SBAT1.ExtVol`, `ZBAT1.Amp` → `DBAT1.Amp` e o SoC para `DBAT1.SocEffAhrPct`.
 
 **Comandos** (modelo de controle `CONTROL_MODEL_DIRECT_NORMAL`): `Pos` de `LANTXSWI1`, `MOTXSWI1`, `ALMXSWI1`, `XSWI1`, `CELXSWI1` e `TNKXSWI1`.
 

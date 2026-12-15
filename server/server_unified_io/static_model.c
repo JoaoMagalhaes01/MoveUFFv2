@@ -25289,7 +25289,7 @@ LogicalNode iedModel_B1STG_DBAT1 = {
     LogicalNodeModelType,
     "DBAT1",
     (ModelNode*) &iedModel_B1STG,
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
+    (ModelNode*) &iedModel_B1STG_SBAT1,
     (ModelNode*) &iedModel_B1STG_DBAT1_EEName,
 };
 
@@ -27055,7 +27055,7 @@ DataObject iedModel_B1STG_DBAT1_SocPro = {
     DataObjectModelType,
     "SocPro",
     (ModelNode*) &iedModel_B1STG_DBAT1,
-    NULL,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
     (ModelNode*) &iedModel_B1STG_DBAT1_SocPro_stVal,
     0,
     -1
@@ -27117,161 +27117,305 @@ DataAttribute iedModel_B1STG_DBAT1_SocPro_ctlModel = {
     NULL,
     0};
 
-LogicalNode iedModel_B1STG_ZBAT1 = {
+DataObject iedModel_B1STG_DBAT1_SocEffAhrPct = {
+    DataObjectModelType,
+    "SocEffAhrPct",
+    (ModelNode*) &iedModel_B1STG_DBAT1,
+    NULL,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_instMag,
+    0,
+    -1
+};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_instMag = {
+    DataAttributeModelType,
+    "instMag",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_mag,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_instMag_f,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_CONSTRUCTED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_instMag_f = {
+    DataAttributeModelType,
+    "f",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_instMag,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_FLOAT32,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_mag = {
+    DataAttributeModelType,
+    "mag",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_q,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_mag_f,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_CONSTRUCTED,
+    0 + TRG_OPT_DATA_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_mag_f = {
+    DataAttributeModelType,
+    "f",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_mag,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_FLOAT32,
+    0 + TRG_OPT_DATA_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_q = {
+    DataAttributeModelType,
+    "q",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_t,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_QUALITY,
+    0 + TRG_OPT_QUALITY_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_t = {
+    DataAttributeModelType,
+    "t",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_units,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_TIMESTAMP,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_units = {
+    DataAttributeModelType,
+    "units",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_sVC,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_units_SIUnit,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_CONSTRUCTED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_units_SIUnit = {
+    DataAttributeModelType,
+    "SIUnit",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_units,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_units_multiplier,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_ENUMERATED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_units_multiplier = {
+    DataAttributeModelType,
+    "multiplier",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_units,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_ENUMERATED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_sVC = {
+    DataAttributeModelType,
+    "sVC",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_db,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_sVC_scaleFactor,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_CONSTRUCTED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_sVC_scaleFactor = {
+    DataAttributeModelType,
+    "scaleFactor",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_sVC,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_sVC_offset,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_FLOAT32,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_sVC_offset = {
+    DataAttributeModelType,
+    "offset",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_sVC,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_FLOAT32,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_db = {
+    DataAttributeModelType,
+    "db",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_subEna,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_INT32U,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_subEna = {
+    DataAttributeModelType,
+    "subEna",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_subMag,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_SV,
+    IEC61850_BOOLEAN,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_subMag = {
+    DataAttributeModelType,
+    "subMag",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_subQ,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_subMag_f,
+    0,
+    -1,
+    IEC61850_FC_SV,
+    IEC61850_CONSTRUCTED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_subMag_f = {
+    DataAttributeModelType,
+    "f",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_subMag,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_SV,
+    IEC61850_FLOAT32,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_subQ = {
+    DataAttributeModelType,
+    "subQ",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_subID,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_SV,
+    IEC61850_QUALITY,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_subID = {
+    DataAttributeModelType,
+    "subID",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct_blkEna,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_SV,
+    IEC61850_VISIBLE_STRING_64,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_DBAT1_SocEffAhrPct_blkEna = {
+    DataAttributeModelType,
+    "blkEna",
+    (ModelNode*) &iedModel_B1STG_DBAT1_SocEffAhrPct,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_BL,
+    IEC61850_BOOLEAN,
+    0,
+    NULL,
+    0};
+
+LogicalNode iedModel_B1STG_SBAT1 = {
     LogicalNodeModelType,
-    "ZBAT1",
+    "SBAT1",
     (ModelNode*) &iedModel_B1STG,
     NULL,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh,
 };
 
-DataObject iedModel_B1STG_ZBAT1_BatHi = {
-    DataObjectModelType,
-    "BatHi",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi_stVal,
-    0,
-    -1
-};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatHi_stVal = {
-    DataAttributeModelType,
-    "stVal",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi_q,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_ST,
-    IEC61850_BOOLEAN,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatHi_q = {
-    DataAttributeModelType,
-    "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi_t,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_ST,
-    IEC61850_QUALITY,
-    0 + TRG_OPT_QUALITY_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatHi_t = {
-    DataAttributeModelType,
-    "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi_ctlModel,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_ST,
-    IEC61850_TIMESTAMP,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatHi_ctlModel = {
-    DataAttributeModelType,
-    "ctlModel",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatHi,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_ENUMERATED,
-    0,
-    NULL,
-    0};
-
-DataObject iedModel_B1STG_ZBAT1_BatLo = {
-    DataObjectModelType,
-    "BatLo",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo_stVal,
-    0,
-    -1
-};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatLo_stVal = {
-    DataAttributeModelType,
-    "stVal",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo_q,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_ST,
-    IEC61850_BOOLEAN,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatLo_q = {
-    DataAttributeModelType,
-    "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo_t,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_ST,
-    IEC61850_QUALITY,
-    0 + TRG_OPT_QUALITY_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatLo_t = {
-    DataAttributeModelType,
-    "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo_ctlModel,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_ST,
-    IEC61850_TIMESTAMP,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_BatLo_ctlModel = {
-    DataAttributeModelType,
-    "ctlModel",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_BatLo,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_ENUMERATED,
-    0,
-    NULL,
-    0};
-
-DataObject iedModel_B1STG_ZBAT1_Beh = {
+DataObject iedModel_B1STG_SBAT1_Beh = {
     DataObjectModelType,
     "Beh",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh_stVal,
+    (ModelNode*) &iedModel_B1STG_SBAT1,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh_stVal,
     0,
     -1
 };
 
-DataAttribute iedModel_B1STG_ZBAT1_Beh_stVal = {
+DataAttribute iedModel_B1STG_SBAT1_Beh_stVal = {
     DataAttributeModelType,
     "stVal",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh_q,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh_q,
     NULL,
     0,
     -1,
@@ -27281,11 +27425,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Beh_stVal = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Beh_q = {
+DataAttribute iedModel_B1STG_SBAT1_Beh_q = {
     DataAttributeModelType,
     "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh_t,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh_t,
     NULL,
     0,
     -1,
@@ -27295,10 +27439,10 @@ DataAttribute iedModel_B1STG_ZBAT1_Beh_q = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Beh_t = {
+DataAttribute iedModel_B1STG_SBAT1_Beh_t = {
     DataAttributeModelType,
     "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Beh,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Beh,
     NULL,
     NULL,
     0,
@@ -27309,21 +27453,21 @@ DataAttribute iedModel_B1STG_ZBAT1_Beh_t = {
     NULL,
     0};
 
-DataObject iedModel_B1STG_ZBAT1_Health = {
+DataObject iedModel_B1STG_SBAT1_Health = {
     DataObjectModelType,
     "Health",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health_stVal,
+    (ModelNode*) &iedModel_B1STG_SBAT1,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health_stVal,
     0,
     -1
 };
 
-DataAttribute iedModel_B1STG_ZBAT1_Health_stVal = {
+DataAttribute iedModel_B1STG_SBAT1_Health_stVal = {
     DataAttributeModelType,
     "stVal",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health_q,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health_q,
     NULL,
     0,
     -1,
@@ -27333,11 +27477,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Health_stVal = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Health_q = {
+DataAttribute iedModel_B1STG_SBAT1_Health_q = {
     DataAttributeModelType,
     "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health_t,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health_t,
     NULL,
     0,
     -1,
@@ -27347,10 +27491,10 @@ DataAttribute iedModel_B1STG_ZBAT1_Health_q = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Health_t = {
+DataAttribute iedModel_B1STG_SBAT1_Health_t = {
     DataAttributeModelType,
     "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Health,
+    (ModelNode*) &iedModel_B1STG_SBAT1_Health,
     NULL,
     NULL,
     0,
@@ -27361,77 +27505,209 @@ DataAttribute iedModel_B1STG_ZBAT1_Health_t = {
     NULL,
     0};
 
-DataObject iedModel_B1STG_ZBAT1_Vol = {
+DataObject iedModel_B1STG_SBAT1_ExtVolHiAlm = {
     DataObjectModelType,
-    "Vol",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_instMag,
+    "ExtVolHiAlm",
+    (ModelNode*) &iedModel_B1STG_SBAT1,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm_stVal,
     0,
     -1
 };
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_instMag = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVolHiAlm_stVal = {
     DataAttributeModelType,
-    "instMag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_mag,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_instMag_f,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Vol_instMag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_instMag,
-    NULL,
+    "stVal",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm_q,
     NULL,
     0,
     -1,
-    IEC61850_FC_MX,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Vol_mag = {
-    DataAttributeModelType,
-    "mag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_q,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_mag_f,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_CONSTRUCTED,
+    IEC61850_FC_ST,
+    IEC61850_BOOLEAN,
     0 + TRG_OPT_DATA_CHANGED,
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_mag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_mag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_FLOAT32,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Vol_q = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVolHiAlm_q = {
     DataAttributeModelType,
     "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_t,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm_t,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_ST,
+    IEC61850_QUALITY,
+    0 + TRG_OPT_QUALITY_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVolHiAlm_t = {
+    DataAttributeModelType,
+    "t",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm_ctlModel,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_ST,
+    IEC61850_TIMESTAMP,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVolHiAlm_ctlModel = {
+    DataAttributeModelType,
+    "ctlModel",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolHiAlm,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_ENUMERATED,
+    0,
+    NULL,
+    0};
+
+DataObject iedModel_B1STG_SBAT1_ExtVolLoAlm = {
+    DataObjectModelType,
+    "ExtVolLoAlm",
+    (ModelNode*) &iedModel_B1STG_SBAT1,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm_stVal,
+    0,
+    -1
+};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVolLoAlm_stVal = {
+    DataAttributeModelType,
+    "stVal",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm_q,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_ST,
+    IEC61850_BOOLEAN,
+    0 + TRG_OPT_DATA_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVolLoAlm_q = {
+    DataAttributeModelType,
+    "q",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm_t,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_ST,
+    IEC61850_QUALITY,
+    0 + TRG_OPT_QUALITY_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVolLoAlm_t = {
+    DataAttributeModelType,
+    "t",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm_ctlModel,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_ST,
+    IEC61850_TIMESTAMP,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVolLoAlm_ctlModel = {
+    DataAttributeModelType,
+    "ctlModel",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVolLoAlm,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_CF,
+    IEC61850_ENUMERATED,
+    0,
+    NULL,
+    0};
+
+DataObject iedModel_B1STG_SBAT1_ExtVol = {
+    DataObjectModelType,
+    "ExtVol",
+    (ModelNode*) &iedModel_B1STG_SBAT1,
+    NULL,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_instMag,
+    0,
+    -1
+};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_instMag = {
+    DataAttributeModelType,
+    "instMag",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_mag,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_instMag_f,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_CONSTRUCTED,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_instMag_f = {
+    DataAttributeModelType,
+    "f",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_instMag,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_FLOAT32,
+    0,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_mag = {
+    DataAttributeModelType,
+    "mag",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_q,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_mag_f,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_CONSTRUCTED,
+    0 + TRG_OPT_DATA_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_mag_f = {
+    DataAttributeModelType,
+    "f",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_mag,
+    NULL,
+    NULL,
+    0,
+    -1,
+    IEC61850_FC_MX,
+    IEC61850_FLOAT32,
+    0 + TRG_OPT_DATA_CHANGED,
+    NULL,
+    0};
+
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_q = {
+    DataAttributeModelType,
+    "q",
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_t,
     NULL,
     0,
     -1,
@@ -27441,11 +27717,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_q = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_t = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_t = {
     DataAttributeModelType,
     "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_units,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_units,
     NULL,
     0,
     -1,
@@ -27455,12 +27731,12 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_t = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_units = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_units = {
     DataAttributeModelType,
     "units",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_sVC,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_units_SIUnit,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_sVC,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_units_SIUnit,
     0,
     -1,
     IEC61850_FC_CF,
@@ -27469,11 +27745,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_units = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_units_SIUnit = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_units_SIUnit = {
     DataAttributeModelType,
     "SIUnit",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_units,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_units_multiplier,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_units,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_units_multiplier,
     NULL,
     0,
     -1,
@@ -27483,10 +27759,10 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_units_SIUnit = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_units_multiplier = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_units_multiplier = {
     DataAttributeModelType,
     "multiplier",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_units,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_units,
     NULL,
     NULL,
     0,
@@ -27497,12 +27773,12 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_units_multiplier = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_sVC = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_sVC = {
     DataAttributeModelType,
     "sVC",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_db,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_sVC_scaleFactor,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_db,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_sVC_scaleFactor,
     0,
     -1,
     IEC61850_FC_CF,
@@ -27511,11 +27787,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_sVC = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_sVC_scaleFactor = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_sVC_scaleFactor = {
     DataAttributeModelType,
     "scaleFactor",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_sVC,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_sVC_offset,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_sVC,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_sVC_offset,
     NULL,
     0,
     -1,
@@ -27525,10 +27801,10 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_sVC_scaleFactor = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_sVC_offset = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_sVC_offset = {
     DataAttributeModelType,
     "offset",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_sVC,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_sVC,
     NULL,
     NULL,
     0,
@@ -27539,11 +27815,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_sVC_offset = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_db = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_db = {
     DataAttributeModelType,
     "db",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_subEna,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_subEna,
     NULL,
     0,
     -1,
@@ -27553,11 +27829,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_db = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_subEna = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_subEna = {
     DataAttributeModelType,
     "subEna",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_subMag,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_subMag,
     NULL,
     0,
     -1,
@@ -27567,12 +27843,12 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_subEna = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_subMag = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_subMag = {
     DataAttributeModelType,
     "subMag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_subQ,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_subMag_f,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_subQ,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_subMag_f,
     0,
     -1,
     IEC61850_FC_SV,
@@ -27581,10 +27857,10 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_subMag = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_subMag_f = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_subMag_f = {
     DataAttributeModelType,
     "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_subMag,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_subMag,
     NULL,
     NULL,
     0,
@@ -27595,11 +27871,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_subMag_f = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_subQ = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_subQ = {
     DataAttributeModelType,
     "subQ",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_subID,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_subID,
     NULL,
     0,
     -1,
@@ -27609,11 +27885,11 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_subQ = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_subID = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_subID = {
     DataAttributeModelType,
     "subID",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol_blkEna,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol_blkEna,
     NULL,
     0,
     -1,
@@ -27623,10 +27899,10 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_subID = {
     NULL,
     0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Vol_blkEna = {
+DataAttribute iedModel_B1STG_SBAT1_ExtVol_blkEna = {
     DataAttributeModelType,
     "blkEna",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Vol,
+    (ModelNode*) &iedModel_B1STG_SBAT1_ExtVol,
     NULL,
     NULL,
     0,
@@ -27637,557 +27913,13 @@ DataAttribute iedModel_B1STG_ZBAT1_Vol_blkEna = {
     NULL,
     0};
 
-DataObject iedModel_B1STG_ZBAT1_Amp = {
-    DataObjectModelType,
-    "Amp",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_instMag,
-    0,
-    -1
-};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_instMag = {
-    DataAttributeModelType,
-    "instMag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_mag,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_instMag_f,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_instMag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_instMag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_mag = {
-    DataAttributeModelType,
-    "mag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_q,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_mag_f,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_CONSTRUCTED,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_mag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_mag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_FLOAT32,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_q = {
-    DataAttributeModelType,
-    "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_t,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_QUALITY,
-    0 + TRG_OPT_QUALITY_CHANGED,
-    NULL,
-    0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_t = {
-    DataAttributeModelType,
-    "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_units,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_TIMESTAMP,
-    0,
-    NULL,
-    0};
 
-DataAttribute iedModel_B1STG_ZBAT1_Amp_units = {
-    DataAttributeModelType,
-    "units",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_sVC,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_units_SIUnit,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_units_SIUnit = {
-    DataAttributeModelType,
-    "SIUnit",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_units,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_units_multiplier,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_ENUMERATED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_units_multiplier = {
-    DataAttributeModelType,
-    "multiplier",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_units,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_ENUMERATED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_sVC = {
-    DataAttributeModelType,
-    "sVC",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_db,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_sVC_scaleFactor,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_sVC_scaleFactor = {
-    DataAttributeModelType,
-    "scaleFactor",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_sVC,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_sVC_offset,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_sVC_offset = {
-    DataAttributeModelType,
-    "offset",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_sVC,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_db = {
-    DataAttributeModelType,
-    "db",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_subEna,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_INT32U,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_subEna = {
-    DataAttributeModelType,
-    "subEna",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_subMag,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_BOOLEAN,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_subMag = {
-    DataAttributeModelType,
-    "subMag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_subQ,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_subMag_f,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_subMag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_subMag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_subQ = {
-    DataAttributeModelType,
-    "subQ",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_subID,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_QUALITY,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_subID = {
-    DataAttributeModelType,
-    "subID",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp_blkEna,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_VISIBLE_STRING_64,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_Amp_blkEna = {
-    DataAttributeModelType,
-    "blkEna",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_Amp,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_BL,
-    IEC61850_BOOLEAN,
-    0,
-    NULL,
-    0};
-
-DataObject iedModel_B1STG_ZBAT1_VolChgRte = {
-    DataObjectModelType,
-    "VolChgRte",
-    (ModelNode*) &iedModel_B1STG_ZBAT1,
-    NULL,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_instMag,
-    0,
-    -1
-};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_instMag = {
-    DataAttributeModelType,
-    "instMag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_mag,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_instMag_f,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_instMag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_instMag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_mag = {
-    DataAttributeModelType,
-    "mag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_q,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_mag_f,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_CONSTRUCTED,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_mag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_mag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_FLOAT32,
-    0 + TRG_OPT_DATA_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_q = {
-    DataAttributeModelType,
-    "q",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_t,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_QUALITY,
-    0 + TRG_OPT_QUALITY_CHANGED,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_t = {
-    DataAttributeModelType,
-    "t",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_units,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_MX,
-    IEC61850_TIMESTAMP,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_units = {
-    DataAttributeModelType,
-    "units",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_sVC,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_units_SIUnit,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_units_SIUnit = {
-    DataAttributeModelType,
-    "SIUnit",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_units,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_units_multiplier,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_ENUMERATED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_units_multiplier = {
-    DataAttributeModelType,
-    "multiplier",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_units,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_ENUMERATED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_sVC = {
-    DataAttributeModelType,
-    "sVC",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_db,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_sVC_scaleFactor,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_sVC_scaleFactor = {
-    DataAttributeModelType,
-    "scaleFactor",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_sVC,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_sVC_offset,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_sVC_offset = {
-    DataAttributeModelType,
-    "offset",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_sVC,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_db = {
-    DataAttributeModelType,
-    "db",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_subEna,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_CF,
-    IEC61850_INT32U,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_subEna = {
-    DataAttributeModelType,
-    "subEna",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_subMag,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_BOOLEAN,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_subMag = {
-    DataAttributeModelType,
-    "subMag",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_subQ,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_subMag_f,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_CONSTRUCTED,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_subMag_f = {
-    DataAttributeModelType,
-    "f",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_subMag,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_FLOAT32,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_subQ = {
-    DataAttributeModelType,
-    "subQ",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_subID,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_QUALITY,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_subID = {
-    DataAttributeModelType,
-    "subID",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte_blkEna,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_SV,
-    IEC61850_VISIBLE_STRING_64,
-    0,
-    NULL,
-    0};
-
-DataAttribute iedModel_B1STG_ZBAT1_VolChgRte_blkEna = {
-    DataAttributeModelType,
-    "blkEna",
-    (ModelNode*) &iedModel_B1STG_ZBAT1_VolChgRte,
-    NULL,
-    NULL,
-    0,
-    -1,
-    IEC61850_FC_BL,
-    IEC61850_BOOLEAN,
-    0,
-    NULL,
-    0};
 
 IedModel iedModel = {
     "MoveUFF_Geral",
@@ -28205,133 +27937,4 @@ IedModel iedModel = {
 static void
 initializeValues()
 {
-    printf("Inicializando Modelos de Controle (ctlModel = 1)...\n");
-
-    /* =================================================================
-     * LLN0 (Genérico)
-     * ================================================================= */
-
-    if (iedModel_B1EBK_LLN0_Mod_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_LLN0_Mod_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_LLN0_Mod_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    /* =================================================================
-     * LANTXSWI1 (Lanterna)
-     * ================================================================= */
-   
-    //Seta um valor no SCADA
-    if (iedModel_B1EBK_LANTXSWI1_Pos_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_LANTXSWI1_Pos_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_LANTXSWI1_Pos_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    //Bloqueia a entrada de novos valores
-    if (iedModel_B1EBK_LANTXSWI1_BlkOpn_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_LANTXSWI1_BlkOpn_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_LANTXSWI1_BlkOpn_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    //Bloqueia a saída dos valores
-    if (iedModel_B1EBK_LANTXSWI1_BlkCls_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_LANTXSWI1_BlkCls_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_LANTXSWI1_BlkCls_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    /* =================================================================
-     * ALMXSWI1 (Alarme)
-     * ================================================================= */
-    
-    if (iedModel_B1EBK_ALMXSWI1_Pos_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_ALMXSWI1_Pos_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_ALMXSWI1_Pos_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    if (iedModel_B1EBK_ALMXSWI1_BlkOpn_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_ALMXSWI1_BlkOpn_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_ALMXSWI1_BlkOpn_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    if (iedModel_B1EBK_ALMXSWI1_BlkCls_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_ALMXSWI1_BlkCls_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_ALMXSWI1_BlkCls_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    /* =================================================================
-     * MOTXSWI1 (Motor)
-     * ================================================================= 
-     */
-
-    if (iedModel_B1EBK_MOTXSWI1_Pos_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_MOTXSWI1_Pos_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_MOTXSWI1_Pos_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-    
-    if (iedModel_B1EBK_MOTXSWI1_BlkOpn_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_MOTXSWI1_BlkOpn_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_MOTXSWI1_BlkOpn_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-    
-    if (iedModel_B1EBK_MOTXSWI1_BlkCls_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1EBK_MOTXSWI1_BlkCls_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1EBK_MOTXSWI1_BlkCls_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    /* =================================================================
-     * CELXSWI1 (Célula de Hidrogênio)
-     * ================================================================= 
-     */
-
-    if (iedModel_B1HYD_CELXSWI1_Pos_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1HYD_CELXSWI1_Pos_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1HYD_CELXSWI1_Pos_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-    
-    if (iedModel_B1HYD_CELXSWI1_BlkOpn_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1HYD_CELXSWI1_BlkOpn_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1HYD_CELXSWI1_BlkOpn_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-    
-    if (iedModel_B1HYD_CELXSWI1_BlkCls_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1HYD_CELXSWI1_BlkCls_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1HYD_CELXSWI1_BlkCls_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
-    
-    /* =================================================================
-     * CELXSWI1 (Célula de Hidrogênio)
-     * ================================================================= 
-     */
-
-    if (iedModel_B1HYD_TNKXSWI1_Pos_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1HYD_TNKXSWI1_Pos_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1HYD_TNKXSWI1_Pos_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-    
-    if (iedModel_B1HYD_TNKXSWI1_BlkOpn_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1HYD_TNKXSWI1_BlkOpn_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1HYD_TNKXSWI1_BlkOpn_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-    
-    if (iedModel_B1HYD_TNKXSWI1_BlkCls_ctlModel.mmsValue != NULL) {
-        MmsValue_setInt32(iedModel_B1HYD_TNKXSWI1_BlkCls_ctlModel.mmsValue, 1);
-    } else {
-        iedModel_B1HYD_TNKXSWI1_BlkCls_ctlModel.mmsValue = MmsValue_newIntegerFromInt32(1);
-    }
-
 }

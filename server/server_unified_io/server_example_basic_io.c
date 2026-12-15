@@ -340,18 +340,25 @@ void* sensor_thread(void* arg) {
 
             IedServer_lockDataModel(iedServer);
             
-            // --- Bateria (instMag e Qualidade) ---
-            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_ZBAT1_Vol_instMag_f, tensao);
-            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_ZBAT1_Vol_mag_f, tensao);
-            IedServer_updateQuality(iedServer, IEDMODEL_B1STG_ZBAT1_Vol_q, goodQuality);
-            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_ZBAT1_Vol_t, ts);
-            
-            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_ZBAT1_Amp_instMag_f, corrente);
-            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_ZBAT1_Amp_mag_f, corrente);
-            IedServer_updateQuality(iedServer, IEDMODEL_B1STG_ZBAT1_Amp_q, goodQuality);
-            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_ZBAT1_Amp_t, ts);
-            
-            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_SocPro_stVal, soc); 
+            // --- Bateria (IEC 61850-7-420 ed. 2: SBAT e DBAT) ---
+            // Tensão nos terminais da bateria -> SBAT1.ExtVol (External battery DC voltage)
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_SBAT1_ExtVol_instMag_f, tensao);
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_SBAT1_ExtVol_mag_f, tensao);
+            IedServer_updateQuality(iedServer, IEDMODEL_B1STG_SBAT1_ExtVol_q, goodQuality);
+            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_SBAT1_ExtVol_t, ts);
+
+            // Corrente da bateria -> DBAT1.Amp (Battery drain DC current)
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Amp_instMag_f, corrente);
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Amp_mag_f, corrente);
+            IedServer_updateQuality(iedServer, IEDMODEL_B1STG_DBAT1_Amp_q, goodQuality);
+            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Amp_t, ts);
+
+            // Estado de carga em % -> DBAT1.SocEffAhrPct (MV)
+            // (antes ia para DBAT1.SocPro.stVal, que é booleano: o valor nunca era publicado)
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_SocEffAhrPct_instMag_f, soc);
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_SocEffAhrPct_mag_f, soc);
+            IedServer_updateQuality(iedServer, IEDMODEL_B1STG_DBAT1_SocEffAhrPct_q, goodQuality);
+            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_SocEffAhrPct_t, ts);
 
             // --- Hidrogênio (Ponteiros diretos com Qualidade) ---
             IedServer_updateFloatAttributeValue(iedServer, &iedModel_B1HYD_DSTK1_InH2Pres_mag_f, pressao);
