@@ -11,7 +11,7 @@ data_query_tool
 goose_publisher_example
 goose_subscriber_example
 mms_utility
-ponte_mms
+gemeo/ponte_mms/ponte_mms
 *.dSYM/
 vmd-filestore/IEDSERVER.BIN
 
