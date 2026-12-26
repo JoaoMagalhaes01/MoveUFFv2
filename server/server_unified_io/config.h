@@ -38,4 +38,9 @@
 #define INSTRUMENTATION_PORT    2026
 #define INSTRUMENTATION_RETRY_MS 2000 /* Espera entre tentativas de reconexão */
 
+
+/* Modo simulação (make SIMULACAO=1): percurso gravado que substitui o GPS.
+ * Pode ser trocado em tempo de execução pela variável MOVEUFF_PERCURSO. */
+#define GPS_SIM_FILE "../../sim/percurso_exemplo.nmea"
+
 #endif /* MOVEUFF_CONFIG_H */

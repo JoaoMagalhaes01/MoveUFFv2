@@ -12,7 +12,31 @@
 
         <LDevice inst="B1EBK">
           <LN0 lnClass="LLN0" lnType="LLN01" inst="">
-            <DOI name="Mod" /> <DOI name="Beh" /> <DOI name="Health" /> <DOI name="NamPlt" /> <DOI name="Diag" /> <DOI name="LEDRs" />
+          <!-- Gêmeo digital: dados enviados por report ao supervisório web -->
+          <DataSet name="dsGemeo" desc="Posicao, velocidade, consumo e estado dos reles">
+              <FCDA ldInst="B1EBK" prefix="" lnClass="TLOC" lnInst="1" doName="GeoLoc" fc="ST" />
+              <FCDA ldInst="B1EBK" prefix="" lnClass="TMVM" lnInst="1" doName="MvmRteSv" fc="MX" />
+              <FCDA ldInst="B1STG" prefix="" lnClass="SBAT" lnInst="1" doName="ExtVol" fc="MX" />
+              <FCDA ldInst="B1STG" prefix="" lnClass="DBAT" lnInst="1" doName="Amp" fc="MX" />
+              <FCDA ldInst="B1STG" prefix="" lnClass="DBAT" lnInst="1" doName="Watt" fc="MX" />
+              <FCDA ldInst="B1STG" prefix="" lnClass="DBAT" lnInst="1" doName="SocEffAhrPct" fc="MX" />
+              <FCDA ldInst="B1HYD" prefix="" lnClass="DSTK" lnInst="1" doName="OutDCV" fc="MX" />
+              <FCDA ldInst="B1HYD" prefix="" lnClass="DSTK" lnInst="1" doName="OutDCA" fc="MX" />
+              <FCDA ldInst="B1HYD" prefix="" lnClass="DSTK" lnInst="1" doName="InH2Pres" fc="MX" />
+              <FCDA ldInst="B1HYD" prefix="" lnClass="KTNK" lnInst="1" doName="LevPct" fc="MX" />
+              <FCDA ldInst="B1EBK" prefix="LANT" lnClass="XSWI" lnInst="1" doName="Pos" fc="ST" />
+              <FCDA ldInst="B1EBK" prefix="MOT" lnClass="XSWI" lnInst="1" doName="Pos" fc="ST" />
+              <FCDA ldInst="B1EBK" prefix="ALM" lnClass="XSWI" lnInst="1" doName="Pos" fc="ST" />
+              <FCDA ldInst="B1HYD" prefix="CEL" lnClass="XSWI" lnInst="1" doName="Pos" fc="ST" />
+              <FCDA ldInst="B1HYD" prefix="TNK" lnClass="XSWI" lnInst="1" doName="Pos" fc="ST" />
+              <FCDA ldInst="B1STG" prefix="" lnClass="XSWI" lnInst="1" doName="Pos" fc="ST" />
+          </DataSet>
+          <ReportControl name="urcbGemeo" datSet="dsGemeo" rptID="MoveUFF_Gemeo" confRev="1" buffered="false" bufTime="50" intgPd="1000">
+            <TrgOps dchg="true" qchg="true" period="true" gi="true" />
+            <OptFields seqNum="true" timeStamp="true" dataSet="true" reasonCode="true" configRef="true" />
+            <RptEnabled max="4" />
+          </ReportControl>
+          <DOI name="Mod" /> <DOI name="Beh" /> <DOI name="Health" /> <DOI name="NamPlt" /> <DOI name="Diag" /> <DOI name="LEDRs" />
           </LN0>
           <LN lnClass="DEEV" lnType="DEEV1_Typ" inst="1" prefix="">
             <DOI name="EVNam" /> <DOI name="NamPlt" /> <DOI name="ConnTypSel" /> <DOI name="Beh" /> <DOI name="Health" /> <DOI name="Soc" /> <DOI name="EVId" /> <DOI name="DptTm" /> <DOI name="VMax" /> <DOI name="AMax" /> <DOI name="AMin" /> <DOI name="EnAmnt" />
@@ -168,7 +192,7 @@
     <DOType id="DPC_Generic" cdc="DPC"><DA name="stVal" bType="Dbpos" type="Dbpos" fc="ST" dchg="true" /><DA name="q" bType="Quality" fc="ST" qchg="true" /><DA name="t" bType="Timestamp" fc="ST" /><DA name="ctlModel" type="CtlModels" bType="Enum" fc="CF" /><DA name="Oper" type="DPCOperate_1" bType="Struct" fc="CO" /></DOType>
     <DOType id="LPL_NamPlt" cdc="LPL"><DA name="vendor" bType="VisString255" fc="DC" /><DA name="swRev" bType="VisString255" fc="DC" /><DA name="d" bType="VisString255" fc="DC" /><DA name="configRev" bType="VisString255" fc="DC" /><DA name="lnNs" bType="VisString255" fc="EX" /></DOType>
     <DOType id="DPL_Generic" cdc="DPL"><DA name="vendor" bType="VisString255" fc="DC" /><DA name="model" bType="VisString255" fc="DC" /></DOType>
-    <DOType id="VSS_Generic" cdc="VSS"><DA name="setVal" bType="VisString255" fc="SP" /><DA name="latitude" bType="FLOAT32" fc="ST" /><DA name="longitude" bType="FLOAT32" fc="ST" /><DA name="general" bType="FLOAT32" fc="ST" /><DA name="q" bType="Quality" fc="ST" /><DA name="t" bType="Timestamp" fc="ST" /></DOType>
+    <DOType id="VSS_Generic" cdc="VSS"><DA name="setVal" bType="VisString255" fc="SP" /><DA name="latitude" bType="FLOAT32" fc="ST" dchg="true" /><DA name="longitude" bType="FLOAT32" fc="ST" dchg="true" /><DA name="general" bType="FLOAT32" fc="ST" /><DA name="q" bType="Quality" fc="ST" /><DA name="t" bType="Timestamp" fc="ST" /></DOType>
     <DOType id="ORG_Generic" cdc="ORG"><DA name="setSrcRef" bType="ObjRef" fc="SP" /></DOType>
     <DOType id="TRK_Generic" cdc="TRK"><DA name="objRef" bType="ObjRef" fc="ST" /><DA name="serviceType" bType="INT8U" fc="ST" /><DA name="errorCode" bType="INT8U" fc="ST" /><DA name="t" bType="Timestamp" fc="ST" /><DA name="rptID" bType="VisString64" fc="ST" /><DA name="rptEna" bType="BOOLEAN" fc="ST" /><DA name="resv" bType="BOOLEAN" fc="ST" /><DA name="datSet" bType="VisString64" fc="ST" /><DA name="confRev" bType="INT32U" fc="ST" /><DA name="optFlds" bType="OptFlds" fc="ST" /><DA name="bufTm" bType="INT32U" fc="ST" /><DA name="sqNum" bType="INT16U" fc="ST" /><DA name="trgOps" bType="TrgOps" fc="ST" /><DA name="intgPd" bType="INT32U" fc="ST" /><DA name="gi" bType="BOOLEAN" fc="ST" /><DA name="purgeBuf" bType="BOOLEAN" fc="ST" /><DA name="entryID" bType="Octet64" fc="ST" /><DA name="timeOfEntry" bType="Timestamp" fc="ST" /><DA name="goEna" bType="BOOLEAN" fc="ST" /><DA name="goID" bType="VisString64" fc="ST" /><DA name="ndsCom" bType="BOOLEAN" fc="ST" /><DA name="dstAddress" bType="Octet64" fc="ST" /></DOType>
 

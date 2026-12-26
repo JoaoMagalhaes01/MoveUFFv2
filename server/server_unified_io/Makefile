@@ -28,6 +28,13 @@ LDFLAGS = -L../../build -L../../build/src -L../../build/hal -L/usr/local/lib
 
 LDLIBS = -liec61850 -lpthread -lm -lsqlite3 -lwiringPi
 
+# Modo simulação: "make SIMULACAO=1" compila para rodar num PC, sem a Orange Pi.
+# O GPS vira um percurso gravado e os relés só aparecem no terminal.
+ifeq ($(SIMULACAO),1)
+CFLAGS += -DSIMULACAO
+LDLIBS = -liec61850 -lpthread -lm
+endif
+
 # --- Regras do Make ---
 
 all: $(TARGET)

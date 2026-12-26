@@ -8,7 +8,193 @@
 
 static void initializeValues();
 
+extern DataSet iedModelds_B1EBK_LLN0_dsGemeo;
 
+
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda0;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda1;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda2;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda3;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda4;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda5;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda6;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda7;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda8;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda9;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda10;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda11;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda12;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda13;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda14;
+extern DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda15;
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda0 = {
+  "B1EBK",
+  false,
+  "TLOC1$ST$GeoLoc", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda1
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda1 = {
+  "B1EBK",
+  false,
+  "TMVM1$MX$MvmRteSv", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda2
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda2 = {
+  "B1STG",
+  false,
+  "SBAT1$MX$ExtVol", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda3
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda3 = {
+  "B1STG",
+  false,
+  "DBAT1$MX$Amp", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda4
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda4 = {
+  "B1STG",
+  false,
+  "DBAT1$MX$Watt", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda5
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda5 = {
+  "B1STG",
+  false,
+  "DBAT1$MX$SocEffAhrPct", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda6
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda6 = {
+  "B1HYD",
+  false,
+  "DSTK1$MX$OutDCV", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda7
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda7 = {
+  "B1HYD",
+  false,
+  "DSTK1$MX$OutDCA", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda8
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda8 = {
+  "B1HYD",
+  false,
+  "DSTK1$MX$InH2Pres", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda9
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda9 = {
+  "B1HYD",
+  false,
+  "KTNK1$MX$LevPct", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda10
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda10 = {
+  "B1EBK",
+  false,
+  "LANTXSWI1$ST$Pos", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda11
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda11 = {
+  "B1EBK",
+  false,
+  "MOTXSWI1$ST$Pos", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda12
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda12 = {
+  "B1EBK",
+  false,
+  "ALMXSWI1$ST$Pos", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda13
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda13 = {
+  "B1HYD",
+  false,
+  "CELXSWI1$ST$Pos", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda14
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda14 = {
+  "B1HYD",
+  false,
+  "TNKXSWI1$ST$Pos", 
+  -1,
+  NULL,
+  NULL,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda15
+};
+
+DataSetEntry iedModelds_B1EBK_LLN0_dsGemeo_fcda15 = {
+  "B1STG",
+  false,
+  "XSWI1$ST$Pos", 
+  -1,
+  NULL,
+  NULL,
+  NULL
+};
+
+DataSet iedModelds_B1EBK_LLN0_dsGemeo = {
+  "B1EBK",
+  "LLN0$dsGemeo",
+  16,
+  &iedModelds_B1EBK_LLN0_dsGemeo_fcda0,
+  NULL
+};
 
 LogicalDevice iedModel_B1EBK = {
     LogicalDeviceModelType,
@@ -1001,7 +1187,7 @@ DataAttribute iedModel_B1EBK_DEEV1_EVId_latitude = {
     -1,
     IEC61850_FC_ST,
     IEC61850_FLOAT32,
-    0,
+    0 + TRG_OPT_DATA_CHANGED,
     NULL,
     0};
 
@@ -1015,7 +1201,7 @@ DataAttribute iedModel_B1EBK_DEEV1_EVId_longitude = {
     -1,
     IEC61850_FC_ST,
     IEC61850_FLOAT32,
-    0,
+    0 + TRG_OPT_DATA_CHANGED,
     NULL,
     0};
 
@@ -8735,7 +8921,7 @@ DataAttribute iedModel_B1EBK_TLOC1_GeoLoc_latitude = {
     -1,
     IEC61850_FC_ST,
     IEC61850_FLOAT32,
-    0,
+    0 + TRG_OPT_DATA_CHANGED,
     NULL,
     0};
 
@@ -8749,7 +8935,7 @@ DataAttribute iedModel_B1EBK_TLOC1_GeoLoc_longitude = {
     -1,
     IEC61850_FC_ST,
     IEC61850_FLOAT32,
-    0,
+    0 + TRG_OPT_DATA_CHANGED,
     NULL,
     0};
 
@@ -27913,7 +28099,15 @@ DataAttribute iedModel_B1STG_SBAT1_ExtVol_blkEna = {
     NULL,
     0};
 
+extern ReportControlBlock iedModel_B1EBK_LLN0_report0;
+extern ReportControlBlock iedModel_B1EBK_LLN0_report1;
+extern ReportControlBlock iedModel_B1EBK_LLN0_report2;
+extern ReportControlBlock iedModel_B1EBK_LLN0_report3;
 
+ReportControlBlock iedModel_B1EBK_LLN0_report0 = {&iedModel_B1EBK_LLN0, "urcbGemeo01", "MoveUFF_Gemeo", false, "dsGemeo", 1, 27, 175, 50, 1000, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}, &iedModel_B1EBK_LLN0_report1};
+ReportControlBlock iedModel_B1EBK_LLN0_report1 = {&iedModel_B1EBK_LLN0, "urcbGemeo02", "MoveUFF_Gemeo", false, "dsGemeo", 1, 27, 175, 50, 1000, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}, &iedModel_B1EBK_LLN0_report2};
+ReportControlBlock iedModel_B1EBK_LLN0_report2 = {&iedModel_B1EBK_LLN0, "urcbGemeo03", "MoveUFF_Gemeo", false, "dsGemeo", 1, 27, 175, 50, 1000, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}, &iedModel_B1EBK_LLN0_report3};
+ReportControlBlock iedModel_B1EBK_LLN0_report3 = {&iedModel_B1EBK_LLN0, "urcbGemeo04", "MoveUFF_Gemeo", false, "dsGemeo", 1, 27, 175, 50, 1000, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}, NULL};
 
 
 
@@ -27924,8 +28118,8 @@ DataAttribute iedModel_B1STG_SBAT1_ExtVol_blkEna = {
 IedModel iedModel = {
     "MoveUFF_Geral",
     &iedModel_B1EBK,
-    NULL,
-    NULL,
+    &iedModelds_B1EBK_LLN0_dsGemeo,
+    &iedModel_B1EBK_LLN0_report0,
     NULL,
     NULL,
     NULL,

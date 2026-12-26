@@ -5,9 +5,13 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h> 
-#include <wiringSerial.h>
 #include <string.h>
+#ifdef SIMULACAO
+#include "sim_gpio.h"      /* GPIO de mentira para rodar no PC */
+#else
 #include <wiringPi.h>
+#include <wiringSerial.h>
+#endif
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
@@ -176,7 +180,11 @@ static float nmea_to_decimal(const char* nmea_coord, char direction) {
     return decimal;
 }
 
-static int parse_gprmc(char* sentence, float* lat_out, float* lon_out) {
+/* Lê uma sentença RMC ($GPRMC/$GNRMC). Devolve 1 se houver fix válido.
+ * Campos usados: 2 status, 3/4 latitude, 5/6 longitude, 7 velocidade (nós).
+ * A divisão preserva campos vazios (",,"), ao contrário do strtok, para que
+ * um campo em branco não desloque os seguintes. */
+static int parse_gprmc(char* sentence, float* lat_out, float* lon_out, float* speed_ms_out) {
     char* asterisk = strrchr(sentence, '*');
     if (asterisk) {
         uint8_t checksum = 0;
@@ -185,27 +193,75 @@ static int parse_gprmc(char* sentence, float* lat_out, float* lon_out) {
         if (checksum != received) return 0;
         *asterisk = '\0';
     }
-    char* token = strtok(sentence, ",");
-    int field = 0;
-    char status = 'V';
-    char lat_str[20] = {0}, lon_str[20] = {0}, ns = 0, ew = 0;
-    while (token != NULL) {
-        switch (field) {
-            case 2: status = token[0];             break;
-            case 3: strncpy(lat_str, token, 19);   break;
-            case 4: ns = token[0];                 break;
-            case 5: strncpy(lon_str, token, 19);   break;
-            case 6: ew = token[0];                 break;
-        }
-        token = strtok(NULL, ",");
-        field++;
+    char* campos[20] = {0};
+    int n = 0;
+    char* p = sentence;
+    campos[n++] = p;
+    while (*p && n < 20) {
+        if (*p == ',') { *p = '\0'; campos[n++] = p + 1; }
+        p++;
     }
-    if (status != 'A') return 0;
-    *lat_out = nmea_to_decimal(lat_str, ns);
-    *lon_out = nmea_to_decimal(lon_str, ew);
+    if (n < 8) return 0;
+    if (campos[2][0] != 'A') return 0;
+    *lat_out = nmea_to_decimal(campos[3], campos[4][0]);
+    *lon_out = nmea_to_decimal(campos[5], campos[6][0]);
+    *speed_ms_out = (campos[7][0] != '\0') ? (float)(atof(campos[7]) * 0.514444) : 0.0f; /* nós -> m/s */
     return 1;
 }
 
+/* Publica uma sentença NMEA no modelo IEC 61850 (posição em TLOC1, velocidade em TMVM1). */
+static void processa_nmea(char* buffer, int* fix_count) {
+    if (strncmp(buffer, "$GPRMC", 6) != 0 && strncmp(buffer, "$GNRMC", 6) != 0) return;
+    float lat = 0.0f, lon = 0.0f, vel = 0.0f;
+    if (parse_gprmc(buffer, &lat, &lon, &vel)) {
+        uint64_t ts = Hal_getTimeInMs();
+        IedServer_lockDataModel(iedServer);
+        IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_latitude, lat);
+        IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_longitude, lon);
+        IedServer_updateQuality(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_q, 0x0000);
+        IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_t, ts);
+        IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_NavFai_stVal, false);
+        IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_SatAvl_stVal, true);
+        /* Velocidade em m/s -> TMVM1.MvmRteSv (IEC 61850-7-4, sensor de movimento) */
+        IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1EBK_TMVM1_MvmRteSv_instMag_f, vel);
+        IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1EBK_TMVM1_MvmRteSv_mag_f, vel);
+        IedServer_updateQuality(iedServer, IEDMODEL_B1EBK_TMVM1_MvmRteSv_q, 0x0000);
+        IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1EBK_TMVM1_MvmRteSv_t, ts);
+        IedServer_unlockDataModel(iedServer);
+        LOG_PRINT("[TLOC1] #%04d | Lat: %+.6f | Lon: %+.6f | Vel: %.1f km/h\n", ++(*fix_count), lat, lon, vel * 3.6f);
+    } else {
+        IedServer_lockDataModel(iedServer);
+        IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_NavFai_stVal, true);
+        IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_SatAvl_stVal, false);
+        IedServer_unlockDataModel(iedServer);
+    }
+}
+
+#ifdef SIMULACAO
+/* Modo simulação: repete um percurso gravado (arquivo NMEA), uma sentença RMC por segundo. */
+void* gps_thread(void* arg) {
+    const char* arquivo = getenv("MOVEUFF_PERCURSO");
+    if (arquivo == NULL) arquivo = GPS_SIM_FILE;
+    FILE* f = fopen(arquivo, "r");
+    if (f == NULL) {
+        LOG_PRINT("[GPS-SIM] Nao foi possivel abrir o percurso %s\n", arquivo);
+        return NULL;
+    }
+    LOG_PRINT("[GPS-SIM] Repetindo o percurso %s\n", arquivo);
+    char linha[256];
+    int fix_count = 0;
+    while (running) {
+        if (fgets(linha, sizeof(linha), f) == NULL) { rewind(f); continue; }
+        linha[strcspn(linha, "\r\n")] = '\0';
+        if (strncmp(linha, "$GPRMC", 6) != 0 && strncmp(linha, "$GNRMC", 6) != 0) continue;
+        processa_nmea(linha, &fix_count);
+        Thread_sleep(1000);
+    }
+    fclose(f);
+    LOG_PRINT("[GPS-SIM] Thread encerrada.\n");
+    return NULL;
+}
+#else
 void* gps_thread(void* arg) {
     int fd = serialOpen(GPS_SERIAL_DEVICE, GPS_SERIAL_BAUD);
     if (fd < 0) {
@@ -222,26 +278,7 @@ void* gps_thread(void* arg) {
             if (c == '\n' || c == '\r') {
                 if (pos > 0) {
                     buffer[pos] = '\0';
-                    if (strncmp(buffer, "$GPRMC", 6) == 0 ||
-                        strncmp(buffer, "$GNRMC", 6) == 0) {
-                        float lat = 0.0f, lon = 0.0f;
-                        if (parse_gprmc(buffer, &lat, &lon)) {
-                            uint64_t ts = Hal_getTimeInMs();
-                            IedServer_lockDataModel(iedServer);
-                            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_latitude, lat);
-                            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_longitude, lon);
-                            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_GeoLoc_t, ts);
-                            IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_NavFai_stVal, false);
-                            IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_SatAvl_stVal, true);
-                            IedServer_unlockDataModel(iedServer);
-                            LOG_PRINT("[TLOC1] #%04d | Lat: %+.6f | Lon: %+.6f\n", ++fix_count, lat, lon);
-                        } else {
-                            IedServer_lockDataModel(iedServer);
-                            IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_NavFai_stVal, true);
-                            IedServer_updateBooleanAttributeValue(iedServer, IEDMODEL_B1EBK_TLOC1_SatAvl_stVal, false);
-                            IedServer_unlockDataModel(iedServer);
-                        }
-                    }
+                    processa_nmea(buffer, &fix_count);
                     pos = 0;
                 }
             } else {
@@ -255,6 +292,7 @@ void* gps_thread(void* arg) {
     LOG_PRINT("[GPS] Thread encerrada.\n");
     return NULL;
 }
+#endif
 
 //Thread para ler os sensores (porta definida em config.h)
 void* sensor_thread(void* arg) {
@@ -352,6 +390,13 @@ void* sensor_thread(void* arg) {
             IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Amp_mag_f, corrente);
             IedServer_updateQuality(iedServer, IEDMODEL_B1STG_DBAT1_Amp_q, goodQuality);
             IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Amp_t, ts);
+
+            // Potencia da bateria (V x I) -> DBAT1.Watt (MV)
+            float potencia = tensao * corrente;
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Watt_instMag_f, potencia);
+            IedServer_updateFloatAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Watt_mag_f, potencia);
+            IedServer_updateQuality(iedServer, IEDMODEL_B1STG_DBAT1_Watt_q, goodQuality);
+            IedServer_updateUTCTimeAttributeValue(iedServer, IEDMODEL_B1STG_DBAT1_Watt_t, ts);
 
             // Estado de carga em % -> DBAT1.SocEffAhrPct (MV)
             // (antes ia para DBAT1.SocPro.stVal, que é booleano: o valor nunca era publicado)

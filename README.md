@@ -18,8 +18,9 @@ O código roda em uma **Orange Pi Zero 2W** (Allwinner H618, Linux Armbian/Debia
 6. [Como executar](#como-executar)
 7. [Configuração](#configuração)
 8. [Regenerar o modelo de dados](#regenerar-o-modelo-de-dados)
-9. [Pendências conhecidas](#pendências-conhecidas)
-10. [Créditos e licença](#créditos-e-licença)
+9. [Gêmeo digital: reports, simulação e ponte MMS](#gêmeo-digital-reports-simulação-e-ponte-mms)
+10. [Pendências conhecidas](#pendências-conhecidas)
+11. [Créditos e licença](#créditos-e-licença)
 
 ---
 
@@ -124,7 +125,9 @@ O IED é dividido em dispositivos lógicos:
 | `Corrente_Celula_Hidrogenio` (JSON) | `B1HYD/DSTK1.OutDCA` |
 | `Tensao_Celula_Hidrogenio` (JSON) | `B1HYD/DSTK1.OutDCV` |
 | `Nivel_Cilindro_Hidrogenio` (JSON) | `B1HYD/KTNK1.LevPct` |
-| GPS (NMEA) | `B1EBK/TLOC1.GeoLoc` (latitude, longitude, `t`), `NavFai`, `SatAvl` |
+| GPS (NMEA) | `B1EBK/TLOC1.GeoLoc` (latitude, longitude, `q`, `t`), `NavFai`, `SatAvl` |
+| GPS (NMEA, velocidade em nós → m/s) | `B1EBK/TMVM1.MvmRteSv` (`instMag`, `mag`, `q`, `t`) |
+| Tensão × corrente da bateria (calculado) | `B1STG/DBAT1.Watt` (`instMag`, `mag`, `q`, `t`) |
 
 ### Por que a bateria usa DBAT/SBAT e não ZBAT
 
@@ -226,10 +229,69 @@ O gerador também está em `tools/model_generator/`.
 
 ---
 
+## Gêmeo digital: reports, simulação e ponte MMS
+
+Base do supervisório web em tempo real (teste piloto do gêmeo digital): a tela mostra onde a bike está, a velocidade e o consumo, com o menor atraso possível.
+
+### O que o IED publica a mais
+
+- **Velocidade:** lida da sentença RMC do GPS (campo 7, em nós), convertida para m/s e publicada em `TMVM1.MvmRteSv`. Pela IEC 61850-7-4, o TMVM é o sensor de movimento e o `MvmRteSv` é a velocidade em m/s.
+- **Potência da bateria:** tensão × corrente, publicada em `DBAT1.Watt`.
+- **Leitura do GPS mais robusta:** a divisão da sentença NMEA não usa mais `strtok`, que juntava campos vazios (`,,`) e podia deslocar os campos seguintes.
+
+### Reports IEC 61850
+
+Antes, o cliente tinha que perguntar os valores ao IED o tempo todo (polling). Agora o `LLN0` de `B1EBK` tem:
+
+- **DataSet `dsGemeo`:** posição, velocidade, tensão, corrente, potência e SoC da bateria, dados da célula de H2 e o estado dos seis relés.
+- **Report Control Block `urcbGemeo`** (não bufferizado, até 4 clientes: `urcbGemeo01` a `urcbGemeo04`): o IED envia um report sozinho quando um valor muda (`dchg`), quando a qualidade muda (`qchg`), a cada 1 s (`intgPd`) e quando o cliente pede uma foto completa (`gi`). O `bufTime` de 50 ms junta num só report as mudanças que chegam quase juntas.
+
+Para isso, os atributos `latitude` e `longitude` do tipo `VSS_Generic` passaram a ter `dchg="true"`. O Elipse continua funcionando como antes; se quiser, ele também pode usar o report.
+
+### Modo simulação (rodar sem a bike)
+
+Compila o servidor para um PC Linux (ou WSL no Windows), sem a Orange Pi. O GPS vira um percurso gravado e os relés só aparecem no terminal.
+
+```bash
+# 1. Biblioteca (uma vez, na raiz do repositório)
+make
+
+# 2. Percurso de teste (já existe um em sim/percurso_exemplo.nmea)
+cd sim
+python3 gera_percurso.py            # opções: --lat --lon --vel --voltas -o arquivo.nmea
+
+# 3. Instrumentação simulada (servidor TCP na porta 2026), num terminal
+python3 instrumentacao_sim.py
+
+# 4. Servidor IEC 61850 em modo simulação, em outro terminal
+cd ../server/server_unified_io
+make clean && make SIMULACAO=1
+./server_example_basic_io 10102     # porta alta, sem sudo
+```
+
+Outro percurso: `MOVEUFF_PERCURSO=/caminho/arquivo.nmea ./server_example_basic_io 10102`.
+
+Os valores da instrumentação simulada acompanham a velocidade do percurso, mas são **ilustrativos**, não um modelo calibrado da bike. As coordenadas do percurso de exemplo também são só para teste.
+
+### Ponte MMS → JSON
+
+`gemeo/ponte_mms` é um cliente MMS que habilita o report `urcbGemeo` e escreve uma linha JSON por report na saída padrão. É a peça que o servidor web do supervisório vai usar.
+
+```bash
+cd gemeo/ponte_mms
+make
+./ponte_mms 127.0.0.1 10102         # IP e porta do IED
+```
+
+Cada linha traz `lat`, `lon`, `vel_ms`, `vbat`, `ibat`, `pbat`, `soc`, `vcel`, `icel`, `ph2`, `nivel_h2`, o estado dos relés e três tempos em ms: `rx_ms` (chegada na ponte), `gps_ms` e `bat_ms` (carimbos `t` do IED). A diferença entre eles serve para medir o atraso; entre máquinas diferentes, os relógios precisam estar sincronizados (NTP).
+
+---
+
 ## Pendências conhecidas
 
 - **Válvula de H2:** o pino wiringPi ainda não foi definido (pino físico 10).
-- **`teste2026.py`:** o script se conecta como cliente na porta 2026, mas o servidor atual também é cliente dessa porta. Ele precisa ser adaptado para funcionar como servidor de teste.
+- **`teste2026.py`:** o script se conecta como cliente na porta 2026, mas o servidor atual também é cliente dessa porta. Para testes, use `sim/instrumentacao_sim.py`, que funciona como servidor.
+- **`TMVM1.MvmRteSv`:** a IEC 61850-7-4 define esse objeto com a classe SAV; no nosso modelo ele usa `MV_Generic`. Funciona, mas vale alinhar com a norma numa próxima revisão do ICD.
 - **`Tensao_Barramento_Auxiliar`:** é lida do JSON e mostrada no log, mas ainda não é publicada no modelo IEC 61850.
 - **`controlHandlerForBinaryOutput`:** grava o `ctlVal` recebido diretamente em `Pos.stVal`. É preciso verificar a compatibilidade de tipos (booleano × Dbpos).
 - **Persistência:** o servidor unificado é ligado à SQLite (`-lsqlite3`), mas não grava dados. O registro em banco (`data_logger.c`) existe apenas em `legacy/server_ctrl_io`.
