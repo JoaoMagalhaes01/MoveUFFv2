@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoveUFF · Gêmeo digital (piloto)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --fundo: #f6f5fb; --cartao: #ffffff; --tinta: #1f1d2b; --suave: #6b6880;
+    --linha: #e6e3f3; --roxo: #5b4bb7; --lilas: #f1effc; --verde: #1e8e5a; --vermelho: #c0392b;
+    --amarelo: #b7791f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: var(--fundo); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--cartao); border-bottom: 1px solid var(--linha); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header h1 span { color: var(--suave); font-weight: 450; }
+  .pilula { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #eee; color: var(--suave); display: inline-flex; align-items: center; gap: 6px; }
+  .pilula::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pilula.ok { background: #e3f4ea; color: var(--verde); }
+  .pilula.alerta { background: #fdf1dc; color: var(--amarelo); }
+  .pilula.erro { background: #fbe4e1; color: var(--vermelho); }
+  header .direita { margin-left: auto; font-size: 13px; color: var(--suave); }
+  main { display: grid; grid-template-columns: 1fr 380px; height: calc(100% - 55px); }
+  #mapa { height: 100%; background: #e9e7f2; }
+  #mapa .aviso { padding: 72px 24px 24px; color: var(--suave); }
+  aside { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--linha); }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 14px 16px; }
+  .cartao h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 10px; font-weight: 600; }
+  .grande { font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .grande small { font-size: 16px; font-weight: 500; color: var(--suave); margin-left: 4px; }
+  .linhas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .valor { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .valor small { font-size: 13px; font-weight: 500; color: var(--suave); margin-left: 3px; }
+  .rotulo { font-size: 12px; color: var(--suave); margin-bottom: 2px; }
+  .barra { height: 8px; background: var(--lilas); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .barra > div { height: 100%; width: 0; background: var(--roxo); transition: width .4s; }
+  .rele { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--linha); font-size: 14px; }
+  .rele:first-of-type { border-top: 0; }
+  .estado { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eee; color: var(--suave); margin-right: 8px; }
+  .estado.ligado { background: #e3f4ea; color: var(--verde); }
+  button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--linha); background: var(--cartao); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--roxo); color: var(--roxo); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .opcoes { display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--suave); margin-bottom: 8px; }
+  .rodape { font-size: 12px; color: var(--suave); line-height: 1.6; }
+  .controles-mapa { position: absolute; z-index: 500; top: 12px; right: 12px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 8px 10px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+  .marcador-bike { width: 22px; height: 22px; border-radius: 50%; background: var(--roxo); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--roxo), 0 2px 8px rgba(0,0,0,.3); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; } aside { border-left: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MoveUFF <span>· Gêmeo digital (piloto)</span></h1>
+  <span id="ied" class="pilula erro">IED desconectado</span>
+  <div class="direita" id="atualizado">Aguardando dados…</div>
+</header>
+<main>
+  <div style="position: relative;">
+    <div id="mapa"></div>
+    <div class="controles-mapa">
+      <label><input type="checkbox" id="seguir" checked> Seguir a bike</label>
+      <button id="limpar">Limpar rastro</button>
+    </div>
+  </div>
+  <aside>
+    <section class="cartao">
+      <h2>Velocidade</h2>
+      <div class="grande" id="vel">–<small>km/h</small></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Bateria (DBAT/SBAT)</h2>
+      <div class="linhas">
+        <div><div class="rotulo">Potência</div><div class="valor" id="pbat">–<small>W</small></div></div>
+        <div><div class="rotulo">Corrente</div><div class="valor" id="ibat">–<small>A</small></div></div>
+        <div><div class="rotulo">Tensão</div><div class="valor" id="vbat">–<small>V</small></div></div>
+        <div><div class="rotulo">Estado de carga</div><div class="valor" id="soc">–<small>%</small></div></div>
+      </div>
+      <div class="barra"><div id="soc-barra"></div></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Hidrogênio (B1HYD)</h2>
+      <div class="linhas">
+        <div><div class="rotulo">Tensão da célula</div><div class="valor" id="vcel">–<small>V</small></div></div>
+        <div><div class="rotulo">Corrente da célula</div><div class="valor" id="icel">–<small>A</small></div></div>
+        <div><div class="rotulo">Pressão do cilindro</div><div class="valor" id="ph2">–<small>bar</small></div></div>
+        <div><div class="rotulo">Nível do cilindro</div><div class="valor" id="nivel_h2">–<small>%</small></div></div>
+      </div>
+    </section>
+
+    <section class="cartao" id="cartao-reles">
+      <h2>Relés (XSWI)</h2>
+      <div class="opcoes" id="opcao-comandos"><label><input type="checkbox" id="comandos"> Habilitar comandos</label></div>
+      <div id="reles"></div>
+    </section>
+
+    <section class="cartao rodape">
+      <div>Posição: <span id="pos">–</span></div>
+      <div>Atraso estimado (IED → tela): <span id="atraso">–</span></div>
+      <div>Reports por segundo: <span id="taxa">–</span></div>
+      <div style="margin-top: 6px;">O atraso usa o carimbo de tempo <code>t</code> do IED; entre máquinas diferentes, os relógios precisam estar sincronizados (NTP).</div>
+    </section>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const RELES = [
+  ["lanterna", "Lanterna"], ["motor", "Motor"], ["alarme", "Alarme"],
+  ["celula", "Célula de H2"], ["tanque", "Tanque de H2"], ["trava", "Trava"],
+];
+const $ = (id) => document.getElementById(id);
+let ultimo = null, ultimaChegada = 0, comandosPermitidos = true, chegadas = [];
+
+// ---- Mapa ----
+let mapa = null, marcador = null, rastro = null;
+if (window.L) {
+  mapa = L.map("mapa", { zoomControl: true }).setView([-22.9035, -43.1260], 16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: "© OpenStreetMap",
+  }).addTo(mapa);
+  rastro = L.polyline([], { color: "#5b4bb7", weight: 4, opacity: 0.7 }).addTo(mapa);
+  marcador = L.marker([0, 0], { icon: L.divIcon({ className: "", html: '<div class="marcador-bike"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) });
+} else {
+  $("mapa").innerHTML = '<div class="aviso">O mapa precisa de internet para carregar (Leaflet e OpenStreetMap). Os valores ao lado continuam funcionando.</div>';
+}
+$("limpar").onclick = () => rastro && rastro.setLatLngs([]);
+
+// ---- Relés ----
+$("reles").innerHTML = RELES.map(([id, nome]) => `
+  <div class="rele">
+    <span>${nome}</span>
+    <span><span class="estado" id="st-${id}">–</span>
+      <button data-rele="${id}" data-ligar="1" disabled>Ligar</button>
+      <button data-rele="${id}" data-ligar="0" disabled>Desligar</button></span>
+  </div>`).join("");
+function atualizaBotoes() {
+  const ativo = comandosPermitidos && $("comandos").checked;
+  document.querySelectorAll("#reles button").forEach((b) => (b.disabled = !ativo));
+}
+$("comandos").onchange = atualizaBotoes;
+$("reles").onclick = async (ev) => {
+  const b = ev.target.closest("button");
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  try {
+    await fetch("/comando", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rele: b.dataset.rele, ligar: b.dataset.ligar === "1" }) });
+  } finally { atualizaBotoes(); }
+};
+
+// ---- Dados ----
+const fmt = (v, casas) => (typeof v === "number" ? v.toFixed(casas) : "–");
+function poe(id, v, casas) {
+  const el = $(id); const u = el.querySelector("small");
+  el.firstChild.nodeValue = fmt(v, casas);
+  if (u) el.appendChild(u);
+}
+function mostra(d) {
+  ultimo = d; ultimaChegada = Date.now();
+  if ($("ied").classList.contains("alerta")) situacaoIed("conectado");
+  chegadas.push(ultimaChegada); chegadas = chegadas.filter((t) => ultimaChegada - t < 5000);
+  poe("vel", d.vel_ms * 3.6, 1);
+  poe("pbat", d.pbat, 0); poe("ibat", d.ibat, 2); poe("vbat", d.vbat, 2); poe("soc", d.soc, 1);
+  $("soc-barra").style.width = Math.max(0, Math.min(100, d.soc)) + "%";
+  poe("vcel", d.vcel, 2); poe("icel", d.icel, 2); poe("ph2", d.ph2, 2); poe("nivel_h2", d.nivel_h2, 1);
+  for (const [id] of RELES) {
+    const el = $("st-" + id), lig = d.reles && d.reles[id];
+    el.textContent = lig ? "ligado" : "desligado"; el.className = "estado" + (lig ? " ligado" : "");
+  }
+  $("pos").textContent = `${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}`;
+  const origem = Math.max(d.gps_ms || 0, d.bat_ms || 0);
+  $("atraso").textContent = origem ? `${Date.now() - origem} ms` : "–";
+  $("taxa").textContent = (chegadas.length / 5).toFixed(1);
+  if (mapa && (d.lat || d.lon)) {
+    const p = [d.lat, d.lon];
+    if (!mapa.hasLayer(marcador)) marcador.addTo(mapa);
+    marcador.setLatLng(p);
+    const pts = rastro.getLatLngs(), u = pts[pts.length - 1];
+    if (!u || u.lat !== p[0] || u.lng !== p[1]) rastro.addLatLng(p);
+    if ($("seguir").checked) mapa.panTo(p, { animate: true, duration: 0.5 });
+  }
+}
+function situacaoIed(s) {
+  const el = $("ied");
+  if (s === "conectado") { el.className = "pilula ok"; el.textContent = "IED conectado"; }
+  else { el.className = "pilula erro"; el.textContent = "IED desconectado"; }
+}
+
+fetch("/estado").then((r) => r.json()).then((e) => {
+  comandosPermitidos = e.comandos;
+  if (!e.comandos) $("opcao-comandos").textContent = "Servidor em modo só monitoramento.";
+  situacaoIed(e.ied);
+  if (rastro && e.rastro.length) rastro.setLatLngs(e.rastro);
+  if (e.ultimo) mostra(e.ultimo);
+  if (mapa && e.rastro.length) mapa.fitBounds(rastro.getBounds(), { padding: [30, 30] });
+});
+
+const fonte = new EventSource("/eventos");
+fonte.addEventListener("dados", (ev) => mostra(JSON.parse(ev.data)));
+fonte.addEventListener("ied", (ev) => situacaoIed(JSON.parse(ev.data).situacao));
+fonte.addEventListener("comando", (ev) => {
+  const c = JSON.parse(ev.data);
+  if (!c.ok) alert(`O IED recusou o comando: ${c.cmd} → ${c.ligar ? "ligar" : "desligar"}`);
+});
+fonte.onerror = () => situacaoIed("desconectado");
+
+setInterval(() => {
+  if (!ultimaChegada) return;
+  const s = Math.round((Date.now() - ultimaChegada) / 1000);
+  const el = $("atualizado");
+  el.textContent = s <= 1 ? "Atualizado agora" : `Sem dados novos há ${s} s`;
+  if (s > 3 && $("ied").classList.contains("ok")) { $("ied").className = "pilula alerta"; $("ied").textContent = "IED sem dados"; }
+}, 1000);
+</script>
+</body>
+</html>

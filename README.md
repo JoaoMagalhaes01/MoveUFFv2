@@ -285,6 +285,28 @@ make
 
 Cada linha traz `lat`, `lon`, `vel_ms`, `vbat`, `ibat`, `pbat`, `soc`, `vcel`, `icel`, `ph2`, `nivel_h2`, o estado dos relés e três tempos em ms: `rx_ms` (chegada na ponte), `gps_ms` e `bat_ms` (carimbos `t` do IED). A diferença entre eles serve para medir o atraso; entre máquinas diferentes, os relógios precisam estar sincronizados (NTP).
 
+A ponte também aceita comandos na entrada padrão, uma linha por comando: `CMD <relé> <0|1>`, com `relé` entre `lanterna`, `motor`, `alarme`, `celula`, `tanque` e `trava`. Cada linha vira um Operate IEC 61850 no `XSWI.Pos` correspondente (o `ctlVal` vai como Dbpos, que é o tipo definido no nosso ICD) e o resultado sai como `{"cmd":...,"ligar":...,"ok":...}`.
+
+### Supervisório web piloto
+
+`gemeo/supervisorio_web` é a tela do gêmeo digital: mapa (OpenStreetMap) com a bike e o rastro do percurso, velocidade, potência, tensão, corrente e SoC da bateria, dados do H2, estado dos relés e o atraso estimado do IED até a tela. Os comandos dos relés ficam desligados até marcar "Habilitar comandos"; com `--sem-comandos`, o servidor aceita só monitoramento.
+
+O servidor (`servidor.py`) usa só a biblioteca padrão do Python: roda a ponte MMS e repassa os dados ao navegador por Server-Sent Events. O mapa precisa de internet no navegador.
+
+**Tudo de uma vez, em modo simulação (Linux ou WSL):**
+
+```bash
+./gemeo/iniciar_simulacao.sh
+# abra http://localhost:8080 no navegador (no Windows também funciona, com o WSL 2)
+```
+
+**Com a bike de verdade** (IED na Orange Pi, porta 102):
+
+```bash
+cd gemeo/ponte_mms && make && cd ../supervisorio_web
+python3 servidor.py --ied <IP da Orange Pi> --porta-ied 102 --http 8080
+```
+
 ---
 
 ## Pendências conhecidas
